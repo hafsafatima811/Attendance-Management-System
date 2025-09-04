@@ -18,63 +18,19 @@ import {
   TrendingUp
 } from 'lucide-react';
 import { toast } from '@/hooks/use-toast';
+import { useContract } from '@/contexts/ContractContext';
 
 const FacultyDashboard: React.FC = () => {
   const { user } = useAuth();
+  const { markAttendance, ensureReady } = useContract();
   const [selectedStudents, setSelectedStudents] = useState<string[]>([]);
 
-  // Mock data for faculty dashboard
-  const todayClasses = [
-    {
-      id: 'class1',
-      subject: 'Blockchain Technology',
-      time: '09:00 AM',
-      duration: '2 hours',
-      students: 45,
-      completed: false
-    },
-    {
-      id: 'class2',
-      subject: 'Database Management',
-      time: '02:00 PM',
-      duration: '1.5 hours',
-      students: 38,
-      completed: false
-    }
-  ];
+  // No dummy data: seed from backend/chain when available
+  const todayClasses: Array<{ id: string; subject: string; time: string; duration: string; students: number; completed: boolean }>= [];
 
-  const students = [
-    { id: 'stu001', name: 'Alice Williams', rollNumber: 'CS2021001', present: false },
-    { id: 'stu002', name: 'Bob Martinez', rollNumber: 'CS2021002', present: false },
-    { id: 'stu003', name: 'Carol Davis', rollNumber: 'CS2021003', present: false },
-    { id: 'stu004', name: 'David Wilson', rollNumber: 'CS2021004', present: false },
-    { id: 'stu005', name: 'Emily Chen', rollNumber: 'CS2021005', present: false },
-    { id: 'stu006', name: 'Frank Thompson', rollNumber: 'CS2021006', present: false }
-  ];
+  const students: Array<{ id: string; name: string; rollNumber: string; present: boolean }>= [];
 
-  const recentAttendance = [
-    {
-      date: '2024-01-14',
-      subject: 'Blockchain Technology',
-      totalStudents: 45,
-      presentCount: 42,
-      blockHash: '0x7a8b9c2d1e4f5a6b'
-    },
-    {
-      date: '2024-01-12',
-      subject: 'Database Management',
-      totalStudents: 38,
-      presentCount: 35,
-      blockHash: '0x8c9d1e2f3a4b5c6d'
-    },
-    {
-      date: '2024-01-10',
-      subject: 'Blockchain Technology',
-      totalStudents: 45,
-      presentCount: 40,
-      blockHash: '0x9d1e2f3a4b5c6d7e'
-    }
-  ];
+  const recentAttendance: Array<{ date: string; subject: string; totalStudents: number; presentCount: number; blockHash: string }>= [];
 
   const handleStudentToggle = (studentId: string, isPresent: boolean) => {
     if (isPresent) {
@@ -85,20 +41,21 @@ const FacultyDashboard: React.FC = () => {
   };
 
   const submitAttendance = async () => {
-    // Simulate blockchain transaction
-    toast({
-      title: "Attendance Submitted",
-      description: `Attendance recorded for ${selectedStudents.length} students on blockchain`,
-    });
-
-    // Simulate transaction hash
-    const mockHash = `0x${Math.random().toString(16).substr(2, 16)}`;
-    setTimeout(() => {
+    try {
+      await ensureReady();
+      if (!user?.subject) throw new Error('Missing subject');
+      const txHashes: string[] = [];
+      for (const sid of selectedStudents) {
+        const hash = await markAttendance(sid, user.subject, true);
+        if (hash) txHashes.push(hash);
+      }
       toast({
-        title: "Blockchain Confirmed",
-        description: `Transaction hash: ${mockHash}`,
+        title: 'Attendance Submitted',
+        description: `Submitted ${selectedStudents.length} records${txHashes.length ? `, tx: ${txHashes[0].slice(0,10)}...` : ''}`,
       });
-    }, 2000);
+    } catch (e: any) {
+      toast({ title: 'Submit failed', description: e?.message ?? 'Unknown error', variant: 'destructive' });
+    }
   };
 
   return (
@@ -169,20 +126,9 @@ const FacultyDashboard: React.FC = () => {
                 </CardTitle>
               </CardHeader>
               <CardContent className="space-y-4">
-                {todayClasses.map((classItem) => (
-                  <div key={classItem.id} className="p-4 border rounded-lg">
-                    <div className="flex items-center justify-between mb-2">
-                      <h4 className="font-medium">{classItem.subject}</h4>
-                      <Badge variant={classItem.completed ? "default" : "secondary"}>
-                        {classItem.completed ? "Completed" : "Pending"}
-                      </Badge>
-                    </div>
-                    <div className="text-sm text-muted-foreground space-y-1">
-                      <p>⏰ {classItem.time} ({classItem.duration})</p>
-                      <p>👥 {classItem.students} students</p>
-                    </div>
-                  </div>
-                ))}
+                {todayClasses.length === 0 && (
+                  <div className="text-sm text-muted-foreground">No classes scheduled.</div>
+                )}
               </CardContent>
             </Card>
 
@@ -203,6 +149,9 @@ const FacultyDashboard: React.FC = () => {
               </CardHeader>
               <CardContent className="space-y-4">
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  {students.length === 0 && (
+                    <div className="text-sm text-muted-foreground p-2">No students loaded.</div>
+                  )}
                   {students.map((student) => {
                     const isSelected = selectedStudents.includes(student.id);
                     return (
@@ -270,25 +219,29 @@ const FacultyDashboard: React.FC = () => {
             </CardHeader>
             <CardContent>
               <div className="space-y-4">
-                {recentAttendance.map((record, index) => (
-                  <Card key={index} className="p-4">
-                    <div className="flex items-center justify-between">
-                      <div>
-                        <h4 className="font-medium">{record.subject}</h4>
-                        <p className="text-sm text-muted-foreground">{record.date}</p>
-                      </div>
-                      <div className="text-right">
-                        <div className="flex items-center gap-2 mb-1">
-                          <span className="font-medium">{record.presentCount}/{record.totalStudents}</span>
-                          <Badge variant="secondary">
-                            {Math.round((record.presentCount / record.totalStudents) * 100)}%
-                          </Badge>
+                {recentAttendance.length === 0 ? (
+                  <div className="text-sm text-muted-foreground">No recent attendance.</div>
+                ) : (
+                  recentAttendance.map((record, index) => (
+                    <Card key={index} className="p-4">
+                      <div className="flex items-center justify-between">
+                        <div>
+                          <h4 className="font-medium">{record.subject}</h4>
+                          <p className="text-sm text-muted-foreground">{record.date}</p>
                         </div>
-                        <code className="text-xs bg-muted p-1 rounded">{record.blockHash}</code>
+                        <div className="text-right">
+                          <div className="flex items-center gap-2 mb-1">
+                            <span className="font-medium">{record.presentCount}/{record.totalStudents}</span>
+                            <Badge variant="secondary">
+                              {Math.round((record.presentCount / record.totalStudents) * 100)}%
+                            </Badge>
+                          </div>
+                          <code className="text-xs bg-muted p-1 rounded">{record.blockHash}</code>
+                        </div>
                       </div>
-                    </div>
-                  </Card>
-                ))}
+                    </Card>
+                  ))
+                )}
               </div>
             </CardContent>
           </Card>

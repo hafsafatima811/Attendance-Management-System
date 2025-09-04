@@ -2,6 +2,7 @@ import React from 'react';
 import { useAuth } from '@/contexts/AuthContext';
 import LoginPage from '@/components/LoginPage';
 import Dashboard from '@/components/Dashboard';
+import WalletConnect from '@/components/WalletConnect';
 
 const Index = () => {
   const { isAuthenticated, isLoading } = useAuth();
@@ -17,7 +18,12 @@ const Index = () => {
     );
   }
 
-  return isAuthenticated ? <Dashboard /> : <LoginPage />;
+  return (
+    <div className="max-w-5xl mx-auto p-4 space-y-6">
+      <WalletConnect />
+      {isAuthenticated ? <Dashboard /> : <LoginPage />}
+    </div>
+  );
 };
 
 export default Index;

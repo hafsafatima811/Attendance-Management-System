@@ -9,6 +9,7 @@ import { UserRole } from '@/types/auth';
 import { toast } from '@/hooks/use-toast';
 import { Shield, User, GraduationCap } from 'lucide-react';
 import heroImage from '@/assets/hero-blockchain-attendance.jpg';
+import { useNavigate } from 'react-router-dom';
 
 const LoginPage: React.FC = () => {
   const [credentials, setCredentials] = useState({
@@ -17,6 +18,7 @@ const LoginPage: React.FC = () => {
     role: '' as UserRole
   });
   const { login, isLoading } = useAuth();
+  const navigate = useNavigate();
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -58,7 +60,7 @@ const LoginPage: React.FC = () => {
   const demoCredentials = [
     { role: 'admin', id: 'admin001', name: 'System Administrator' },
     { role: 'faculty', id: 'fac001', name: 'Dr. Sarah Johnson' },
-    { role: 'student', id: 'stu001', name: 'Alice Williams' }
+    { role: 'student', id: 'Hafsa001', name: 'Hafsa Fatima' }
   ];
 
   return (
@@ -152,6 +154,15 @@ const LoginPage: React.FC = () => {
                   disabled={isLoading}
                 >
                   {isLoading ? 'Authenticating...' : 'Login to System'}
+                </Button>
+
+                <Button
+                  type="button"
+                  variant="outline"
+                  className="w-full mt-2 transition-smooth"
+                  onClick={() => navigate('/register')}
+                >
+                  Register New Account
                 </Button>
               </form>
 

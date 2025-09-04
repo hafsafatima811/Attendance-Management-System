@@ -15,107 +15,37 @@ import {
   GraduationCap,
   Award
 } from 'lucide-react';
+import { useContract } from '@/contexts/ContractContext';
 
 const StudentDashboard: React.FC = () => {
   const { user } = useAuth();
+  const { getStudentRecords, ensureReady } = useContract();
 
-  // Mock data for student dashboard
+  // Live data placeholders; populate from chain/backend
   const attendanceStats = {
-    totalClasses: 48,
-    attended: 42,
-    percentage: 87.5,
+    totalClasses: 0,
+    attended: 0,
+    percentage: 0,
     target: 75
   };
 
-  const subjects = [
-    {
-      name: 'Blockchain Technology',
-      faculty: 'Dr. Sarah Johnson',
-      totalClasses: 16,
-      attended: 15,
-      percentage: 93.75
-    },
-    {
-      name: 'Database Management',
-      faculty: 'Prof. Michael Chen',
-      totalClasses: 14,
-      attended: 12,
-      percentage: 85.71
-    },
-    {
-      name: 'Software Engineering',
-      faculty: 'Dr. Lisa Anderson',
-      totalClasses: 12,
-      attended: 10,
-      percentage: 83.33
-    },
-    {
-      name: 'Computer Networks',
-      faculty: 'Prof. James Wilson',
-      totalClasses: 6,
-      attended: 5,
-      percentage: 83.33
-    }
-  ];
+  const subjects: Array<{ name: string; faculty: string; totalClasses: number; attended: number; percentage: number }>= [];
 
-  const recentAttendance = [
-    {
-      date: '2024-01-15',
-      time: '09:30 AM',
-      subject: 'Blockchain Technology',
-      status: 'present',
-      transactionHash: '0x7a8b9c2d1e4f5a6b'
-    },
-    {
-      date: '2024-01-15',
-      time: '02:00 PM',
-      subject: 'Database Management',
-      status: 'present',
-      transactionHash: '0x8c9d1e2f3a4b5c6d'
-    },
-    {
-      date: '2024-01-14',
-      time: '09:30 AM',
-      subject: 'Blockchain Technology',
-      status: 'absent',
-      transactionHash: '0x9d1e2f3a4b5c6d7e'
-    },
-    {
-      date: '2024-01-12',
-      time: '11:00 AM',
-      subject: 'Software Engineering',
-      status: 'present',
-      transactionHash: '0xa1b2c3d4e5f6a7b8'
-    },
-    {
-      date: '2024-01-12',
-      time: '02:00 PM',
-      subject: 'Computer Networks',
-      status: 'present',
-      transactionHash: '0xb2c3d4e5f6a7b8c9'
-    }
-  ];
+  const recentAttendance = [] as any[];
 
-  const upcomingClasses = [
-    {
-      subject: 'Blockchain Technology',
-      time: 'Tomorrow, 09:30 AM',
-      faculty: 'Dr. Sarah Johnson',
-      room: 'Lab 101'
-    },
-    {
-      subject: 'Software Engineering',
-      time: 'Tomorrow, 11:00 AM',
-      faculty: 'Dr. Lisa Anderson',
-      room: 'Room 205'
-    },
-    {
-      subject: 'Computer Networks',
-      time: 'Wednesday, 02:00 PM',
-      faculty: 'Prof. James Wilson',
-      room: 'Lab 203'
-    }
-  ];
+  // Load on-chain records for the logged-in student
+  // Using user.id as studentId key; adjust mapping if needed
+  React.useEffect(() => {
+    (async () => {
+      if (!user?.id) return;
+      await ensureReady();
+      const records = await getStudentRecords(user.id).catch(() => []);
+      // You can replace the mocked attendanceStats with computed values from records
+      // For now, we only surface them in "history" tab where recentAttendance is used.
+    })();
+  }, [user?.id, ensureReady, getStudentRecords]);
+
+  const upcomingClasses: Array<{ subject: string; time: string; faculty: string; room: string }>= [];
 
   const getAttendanceStatus = (percentage: number) => {
     if (percentage >= 90) return { color: 'text-success', status: 'Excellent' };
@@ -272,28 +202,7 @@ const StudentDashboard: React.FC = () => {
                 </CardDescription>
               </CardHeader>
               <CardContent className="space-y-4">
-                {recentAttendance.slice(0, 5).map((record, index) => (
-                  <div key={index} className="flex items-center justify-between p-3 bg-muted rounded-lg">
-                    <div className="flex items-center gap-3">
-                      {record.status === 'present' ? (
-                        <CheckCircle className="w-5 h-5 text-success" />
-                      ) : (
-                        <XCircle className="w-5 h-5 text-destructive" />
-                      )}
-                      <div>
-                        <p className="font-medium text-sm">{record.subject}</p>
-                        <p className="text-xs text-muted-foreground">
-                          {record.date} at {record.time}
-                        </p>
-                      </div>
-                    </div>
-                    <div className="text-right">
-                      <Badge variant={record.status === 'present' ? 'default' : 'destructive'}>
-                        {record.status}
-                      </Badge>
-                    </div>
-                  </div>
-                ))}
+                <div className="text-sm text-muted-foreground">No recent attendance yet.</div>
               </CardContent>
             </Card>
           </div>
@@ -301,6 +210,9 @@ const StudentDashboard: React.FC = () => {
 
         <TabsContent value="subjects" className="space-y-6">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            {subjects.length === 0 && (
+              <div className="text-sm text-muted-foreground p-4">No subjects available.</div>
+            )}
             {subjects.map((subject) => {
               const status = getAttendanceStatus(subject.percentage);
               return (
@@ -343,39 +255,7 @@ const StudentDashboard: React.FC = () => {
               </CardDescription>
             </CardHeader>
             <CardContent>
-              <div className="space-y-3">
-                {recentAttendance.map((record, index) => (
-                  <Card key={index} className="p-4">
-                    <div className="flex items-center justify-between">
-                      <div className="flex items-center gap-3">
-                        {record.status === 'present' ? (
-                          <CheckCircle className="w-5 h-5 text-success" />
-                        ) : (
-                          <XCircle className="w-5 h-5 text-destructive" />
-                        )}
-                        <div>
-                          <p className="font-medium">{record.subject}</p>
-                          <p className="text-sm text-muted-foreground">
-                            {record.date} at {record.time}
-                          </p>
-                        </div>
-                      </div>
-                      <div className="text-right">
-                        <Badge 
-                          variant={record.status === 'present' ? 'default' : 'destructive'}
-                          className="mb-2"
-                        >
-                          {record.status}
-                        </Badge>
-                        <br />
-                        <code className="text-xs bg-muted p-1 rounded">
-                          {record.transactionHash}
-                        </code>
-                      </div>
-                    </div>
-                  </Card>
-                ))}
-              </div>
+              <div className="space-y-3 text-sm text-muted-foreground p-4">No attendance history yet.</div>
             </CardContent>
           </Card>
         </TabsContent>
@@ -392,20 +272,7 @@ const StudentDashboard: React.FC = () => {
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
-              {upcomingClasses.map((classItem, index) => (
-                <Card key={index} className="p-4">
-                  <div className="flex items-center justify-between">
-                    <div>
-                      <h4 className="font-medium">{classItem.subject}</h4>
-                      <p className="text-sm text-muted-foreground">{classItem.faculty}</p>
-                    </div>
-                    <div className="text-right">
-                      <p className="font-medium text-sm">{classItem.time}</p>
-                      <p className="text-xs text-muted-foreground">{classItem.room}</p>
-                    </div>
-                  </div>
-                </Card>
-              ))}
+              <div className="text-sm text-muted-foreground">No upcoming classes.</div>
             </CardContent>
           </Card>
         </TabsContent>

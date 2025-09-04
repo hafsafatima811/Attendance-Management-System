@@ -15,45 +15,7 @@ const generateBlockHash = () => `0x${Math.random().toString(16).substr(2, 16)}`;
 const generateTransactionId = () => `tx_${Math.random().toString(16).substr(2, 12)}`;
 
 export const AttendanceProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const [records, setRecords] = useState<AttendanceRecord[]>([
-    // Some initial mock data
-    {
-      id: 'rec_001',
-      studentId: 'stu001',
-      studentName: 'Alice Williams',
-      date: '2024-01-15',
-      time: '09:30',
-      status: 'present',
-      subject: 'Blockchain Technology',
-      facultyId: 'fac001',
-      blockHash: generateBlockHash(),
-      transactionId: generateTransactionId()
-    },
-    {
-      id: 'rec_002',
-      studentId: 'stu002',
-      studentName: 'Bob Martinez',
-      date: '2024-01-15',
-      time: '09:30',
-      status: 'present',
-      subject: 'Blockchain Technology',
-      facultyId: 'fac001',
-      blockHash: generateBlockHash(),
-      transactionId: generateTransactionId()
-    },
-    {
-      id: 'rec_003',
-      studentId: 'stu003',
-      studentName: 'Carol Davis',
-      date: '2024-01-15',
-      time: '09:30',
-      status: 'absent',
-      subject: 'Blockchain Technology',
-      facultyId: 'fac001',
-      blockHash: generateBlockHash(),
-      transactionId: generateTransactionId()
-    }
-  ]);
+  const [records, setRecords] = useState<AttendanceRecord[]>([]);
 
   const addRecord = (recordData: Omit<AttendanceRecord, 'id' | 'blockHash' | 'transactionId'>) => {
     const newRecord: AttendanceRecord = {

@@ -33,12 +33,12 @@ const mockUsers: User[] = [
     subject: 'Database Management'
   },
   {
-    id: 'stu001',
-    name: 'Alice Williams',
+    id: 'Hafsa001',
+    name: 'Hafsa Fatima',
     role: 'student',
     email: 'alice.williams@student.university.edu',
     department: 'Computer Science',
-    semester: 'Semester 6'
+    semester: 'Semester 5'
   },
   {
     id: 'stu002',

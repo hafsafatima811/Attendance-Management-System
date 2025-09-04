@@ -20,82 +20,12 @@ import {
 const AdminDashboard: React.FC = () => {
   const [searchTerm, setSearchTerm] = useState('');
 
-  // Mock data for admin dashboard
-  const stats = [
-    {
-      title: 'Total Students',
-      value: '1,247',
-      change: '+12%',
-      icon: GraduationCap,
-      color: 'text-accent'
-    },
-    {
-      title: 'Active Faculty',
-      value: '89',
-      change: '+3%',
-      icon: Users,
-      color: 'text-primary'
-    },
-    {
-      title: 'Attendance Rate',
-      value: '87.5%',
-      change: '+2.1%',
-      icon: TrendingUp,
-      color: 'text-success'
-    },
-    {
-      title: 'Blockchain Records',
-      value: '45,832',
-      change: '+156',
-      icon: Database,
-      color: 'text-warning'
-    }
-  ];
+  // No dummy stats; pull from backend/chain when available
+  const stats: Array<{ title: string; value: string; change: string; icon: any; color: string }>= [];
 
-  const recentRecords = [
-    {
-      id: '0x7a8b9c',
-      student: 'Alice Williams',
-      subject: 'Blockchain Technology',
-      status: 'Present',
-      timestamp: '2024-01-15 09:30'
-    },
-    {
-      id: '0x8c9d1e',
-      student: 'Bob Martinez',
-      subject: 'Database Management',
-      status: 'Present',
-      timestamp: '2024-01-15 10:15'
-    },
-    {
-      id: '0x9d1e2f',
-      student: 'Carol Davis',
-      subject: 'Blockchain Technology',
-      status: 'Absent',
-      timestamp: '2024-01-15 09:30'
-    }
-  ];
+  const recentRecords: Array<{ id: string; student: string; subject: string; status: string; timestamp: string }>= [];
 
-  const departments = [
-    {
-      name: 'Computer Science',
-      students: 456,
-      faculty: 23,
-      attendanceRate: 89.2
-    },
-    {
-      name: 'Information Systems',
-      students: 398,
-      faculty: 19,
-      attendanceRate: 85.7
-    },
-    {
-      name: 'Software Engineering',
-      students: 393,
-      faculty: 25,
-      attendanceRate: 91.1
-    }
-  ];
+  const departments: Array<{ name: string; students: number; faculty: number; attendanceRate: number }>= [];
 
   return (
     <div className="space-y-8">
@@ -109,6 +39,11 @@ const AdminDashboard: React.FC = () => {
 
       {/* Stats Grid */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+        {stats.length === 0 && (
+          <Card className="transition-smooth">
+            <CardContent className="p-6 text-sm text-muted-foreground">No statistics available.</CardContent>
+          </Card>
+        )}
         {stats.map((stat) => {
           const IconComponent = stat.icon;
           return (
@@ -151,24 +86,28 @@ const AdminDashboard: React.FC = () => {
                 </CardDescription>
               </CardHeader>
               <CardContent className="space-y-4">
-                {recentRecords.map((record) => (
-                  <div key={record.id} className="flex items-center justify-between p-3 bg-muted rounded-lg">
-                    <div>
-                      <p className="font-medium">{record.student}</p>
-                      <p className="text-sm text-muted-foreground">{record.subject}</p>
-                      <p className="text-xs text-muted-foreground">{record.timestamp}</p>
+                {recentRecords.length === 0 ? (
+                  <div className="text-sm text-muted-foreground">No recent blockchain transactions.</div>
+                ) : (
+                  recentRecords.map((record) => (
+                    <div key={record.id} className="flex items-center justify-between p-3 bg-muted rounded-lg">
+                      <div>
+                        <p className="font-medium">{record.student}</p>
+                        <p className="text-sm text-muted-foreground">{record.subject}</p>
+                        <p className="text-xs text-muted-foreground">{record.timestamp}</p>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <Badge 
+                          variant={record.status === 'Present' ? 'default' : 'destructive'}
+                          className="text-xs"
+                        >
+                          {record.status}
+                        </Badge>
+                        <code className="text-xs bg-background p-1 rounded">{record.id}</code>
+                      </div>
                     </div>
-                    <div className="flex items-center gap-2">
-                      <Badge 
-                        variant={record.status === 'Present' ? 'default' : 'destructive'}
-                        className="text-xs"
-                      >
-                        {record.status}
-                      </Badge>
-                      <code className="text-xs bg-background p-1 rounded">{record.id}</code>
-                    </div>
-                  </div>
-                ))}
+                  ))
+                )}
                 <Button variant="outline" className="w-full">
                   View All Records
                 </Button>
@@ -184,18 +123,22 @@ const AdminDashboard: React.FC = () => {
                 </CardDescription>
               </CardHeader>
               <CardContent className="space-y-4">
-                {departments.map((dept) => (
-                  <div key={dept.name} className="p-4 border rounded-lg">
-                    <div className="flex items-center justify-between mb-2">
-                      <h4 className="font-medium">{dept.name}</h4>
-                      <Badge variant="secondary">{dept.attendanceRate}% attendance</Badge>
+                {departments.length === 0 ? (
+                  <div className="text-sm text-muted-foreground">No department data.</div>
+                ) : (
+                  departments.map((dept) => (
+                    <div key={dept.name} className="p-4 border rounded-lg">
+                      <div className="flex items-center justify-between mb-2">
+                        <h4 className="font-medium">{dept.name}</h4>
+                        <Badge variant="secondary">{dept.attendanceRate}% attendance</Badge>
+                      </div>
+                      <div className="grid grid-cols-2 gap-4 text-sm text-muted-foreground">
+                        <div>Students: {dept.students}</div>
+                        <div>Faculty: {dept.faculty}</div>
+                      </div>
                     </div>
-                    <div className="grid grid-cols-2 gap-4 text-sm text-muted-foreground">
-                      <div>Students: {dept.students}</div>
-                      <div>Faculty: {dept.faculty}</div>
-                    </div>
-                  </div>
-                ))}
+                  ))
+                )}
               </CardContent>
             </Card>
           </div>
