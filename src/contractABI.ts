@@ -1,6 +1,5 @@
-// Minimal contract configuration and placeholder ABI. Replace finalABI with your full Remix ABI.
+// ABI generated to match contracts/AttendanceLedger.sol
 export const finalABI = [
-  
   
     {
       "inputs": [],
@@ -363,12 +362,11 @@ export const finalABI = [
       "type": "function"
     }
   
-  
-  // ... paste the rest of your ABI from Remix here
 ];
 
 export const CONTRACT_CONFIG = {
-  contractAddress: "0xc663fb2033c89ab9bd871d34acb0d64ab2dfed2f",
+  // Replace after deploying AttendanceLedger with the actual address
+  contractAddress: "0xd153678856f2f8f8bc912758958c6b853f78b2bf",
 };
 
 
